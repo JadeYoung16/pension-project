@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: dq_status_reconciliation
+    description: >
+      DQ reconciliation: members whose current status is non-Active
+      but who have historical 'ok' contributions. This reflects SCD2
+      point-in-time correctness (contributions are anchored to the
+      member's status at transaction time), not a data error.
+    columns:
+      - name: status
+        description: Current (latest SCD2 version) member status.
+        tests:
+          - not_null
+          - unique
+      - name: member_count
+        description: Distinct count of members with this status who have historical contributions.
+        tests:
+          - not_null
