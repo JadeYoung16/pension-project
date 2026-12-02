@@ -788,3 +788,67 @@ models:
           exclude from conversion analysis.
         data_tests:
           - not_null
+
+  - name: fct_buyback_experiment_arm
+    description: >
+      One row per campaign x segment x arm.
+      Experiment members excluding those who
+      applied before the send date. Primary
+      metric: app_rate (applications within
+      the observation period). quote_rate and
+      approval_rate count follow-up steps of
+      those applications at any time, so they
+      can still change while applications are
+      pending.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - campaign_id
+              - segment
+              - arm
+      - dbt_utils.expression_is_true:
+          name: fct_bb_exp_arm_applied_le_members
+          arguments:
+            expression: "n_applied <= n_members"
+      - dbt_utils.expression_is_true:
+          name: fct_bb_exp_arm_quoted_le_applied
+          arguments:
+            expression: "n_quoted <= n_applied"
+          config:
+            severity: warn
+      - dbt_utils.expression_is_true:
+          name: fct_bb_exp_arm_approved_le_quoted
+          arguments:
+            expression: "n_approved <= n_quoted"
+          config:
+            severity: warn
+      - dbt_utils.expression_is_true:
+          name: fct_bb_exp_arm_rates_in_range
+          arguments:
+            expression: >
+              app_rate between 0 and 1
+              and quote_rate between 0 and 1
+              and approval_rate between 0 and 1
+    columns:
+      - name: campaign_id
+        data_tests:
+          - not_null
+      - name: segment
+        data_tests:
+          - not_null
+      - name: arm
+        data_tests:
+          - not_null
+      - name: n_members
+        data_tests:
+          - not_null
+      - name: n_applied
+        data_tests:
+          - not_null
+      - name: n_quoted
+        data_tests:
+          - not_null
+      - name: n_approved
+        data_tests:
+          - not_null
