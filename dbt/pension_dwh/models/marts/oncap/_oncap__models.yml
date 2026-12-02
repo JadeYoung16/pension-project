@@ -852,3 +852,94 @@ models:
       - name: n_approved
         data_tests:
           - not_null
+
+  - name: fct_buyback_experiment_result
+    description: >
+      One row per campaign x segment: treatment
+      vs control, read from
+      fct_buyback_experiment_arm. Suffix _t =
+      treatment, _c = control. For each metric
+      (app, quote, approval): diff = rate_t -
+      rate_c; se = standard error of the diff;
+      two-sided CI = diff +/- z * se (z = var
+      experiment_ci_z, normal approximation).
+      Decisions use the primary metric only
+      (is_app_rate_significant). srm_chi2 tests
+      n_members_t vs n_members_c against a
+      50/50 design; is_srm_flagged when above
+      var srm_chi2_threshold (p < 0.001).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - campaign_id
+              - segment
+      - dbt_utils.expression_is_true:
+          name: fct_bb_exp_result_ci_contains_diff
+          arguments:
+            expression: >
+              app_rate_ci_low <= app_rate_diff
+              and app_rate_diff <= app_rate_ci_high
+              and quote_rate_ci_low
+                <= quote_rate_diff
+              and quote_rate_diff
+                <= quote_rate_ci_high
+              and approval_rate_ci_low
+                <= approval_rate_diff
+              and approval_rate_diff
+                <= approval_rate_ci_high
+      - dbt_utils.expression_is_true:
+          name: fct_bb_exp_result_non_negative
+          arguments:
+            expression: >
+              app_rate_se >= 0
+              and quote_rate_se >= 0
+              and approval_rate_se >= 0
+              and srm_chi2 >= 0
+      - dbt_utils.expression_is_true:
+          name: fct_bb_exp_result_significance
+          arguments:
+            expression: >
+              is_app_rate_significant
+              = (app_rate_ci_low > 0
+                 or app_rate_ci_high < 0)
+      - dbt_utils.expression_is_true:
+          name: fct_bb_exp_result_no_srm
+          arguments:
+            expression: "not is_srm_flagged"
+          config:
+            severity: warn
+    columns:
+      - name: campaign_id
+        data_tests:
+          - not_null
+      - name: segment
+        data_tests:
+          - not_null
+      - name: n_members_t
+        data_tests:
+          - not_null
+      - name: n_members_c
+        data_tests:
+          - not_null
+      - name: app_rate_diff
+        data_tests:
+          - not_null
+      - name: app_rate_se
+        data_tests:
+          - not_null
+      - name: app_rate_ci_low
+        data_tests:
+          - not_null
+      - name: app_rate_ci_high
+        data_tests:
+          - not_null
+      - name: is_app_rate_significant
+        data_tests:
+          - not_null
+      - name: srm_chi2
+        data_tests:
+          - not_null
+      - name: is_srm_flagged
+        data_tests:
+          - not_null

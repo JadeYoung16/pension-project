@@ -102,3 +102,10 @@ vars:
   # Experiment outcome window length (days),
   # counted from the treatment send date.
   experiment_observation_days: 90
+
+  # z for a two-sided 95% CI. Change together
+  # with the confidence level (99% -> 2.576).
+  experiment_ci_z: 1.96
+  # SRM alarm line: chi-square, df = 1,
+  # p < 0.001.
+  srm_chi2_threshold: 10.83
