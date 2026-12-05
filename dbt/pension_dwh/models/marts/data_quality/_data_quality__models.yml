@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: dq_status_reconciliation
+    description: >
+      DQ reconciliation: members whose current status is non-Active
+      but who have historical 'ok' contributions. This reflects SCD2
+      point-in-time correctness (contributions are anchored to the
+      member's status at transaction time), not a data error.
+    columns:
+      - name: status
+        description: Current (latest SCD2 version) member status.
+        tests:
+          - not_null
+          - unique
+      - name: member_count
+        description: Distinct count of members with this status who have historical contributions.
+        tests:
+          - not_null
+
+  - name: dq_backdated_salary_corrections
+    description: >
+      Exception detail table: individual backdated salary correction
+      records (CHANGE_REASON='correction' AND REPORTED_AT date >
+      EFFECTIVE_DATE). ANNUAL_SALARY on correction rows represents a
+      reversal amount (typically negative), offsetting the prior
+      record; the following chronological record holds the corrected
+      salary. IS_MISSING is flagged where no reversal amount was
+      recorded (data gap).
+    columns:
+      - name: member_id
+        tests:
+          - not_null
+      - name: lag_days
+        description: Days between effective_date and reported_at.
+        tests:
+          - not_null
