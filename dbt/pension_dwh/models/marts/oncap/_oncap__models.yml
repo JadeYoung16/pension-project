@@ -550,7 +550,10 @@ models:
                 severity: warn
 
       - name: event_date_sk
-        description: FK to dim_date (event_timestamp as YYYYMMDD).
+        description: >
+          FK to dim_date. Toronto local
+          date of event_timestamp (UTC),
+          as YYYYMMDD.
         data_tests:
           - relationships:
               arguments:

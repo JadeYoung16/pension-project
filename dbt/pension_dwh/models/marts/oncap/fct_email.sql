@@ -58,7 +58,13 @@ final as (
 
         -- foreign keys → dimensions
         member_sk,
-        cast(to_char(event_timestamp, 'YYYYMMDD') as integer) as event_date_sk,  -- → dim_date.date_sk
+        cast(to_char(
+            convert_timezone(
+                'America/Toronto',
+                event_timestamp
+            ),
+            'YYYYMMDD'
+        ) as integer) as event_date_sk,  -- Toronto local date → dim_date.date_sk
 
         -- degenerate dimensions (无独立维度的描述性标识)
         event_type,                 -- sent/delivered/opened/clicked/bounced/unsubscribed
