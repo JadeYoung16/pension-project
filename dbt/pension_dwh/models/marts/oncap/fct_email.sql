@@ -42,7 +42,7 @@ joined as (
 
     left join {{ ref('dim_member') }} m
         on s.member_id = m.member_id  -- noqa: LT02
-        and s.event_timestamp >= m.valid_from
+        and s.event_timestamp >= m.valid_from  -- noqa: LT02
         and s.event_timestamp < coalesce(m.valid_to, '9999-12-31')  -- noqa: LT02
 
 ),
